@@ -1,0 +1,28 @@
+# 本地协作记录、环境与凭据
+/AGENTS.md
+/docs/RUNTIME_ISSUES.local.md
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 实验运行时数据库及 SQLite 临时文件
+experiment.db
+experiment.db-*
+
+# PyInstaller 产物及本地交付目录（含驱动、程序和资源副本）
+build/
+dist/
+*.exe
+*.EXE
+/强迫对流试验台/
