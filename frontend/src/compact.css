@@ -1,0 +1,110 @@
+/* 实验室常见 1366 × 768 以及缩放后的桌面。首屏优先保留测点和控制区。 */
+@media (max-height:820px) {
+  :root {--head:55px;--foot:62px;--gap:12px;--pad:15px;--ph:44px}
+  .curve-tabs button {padding-block:5px}
+  .channel {gap:0}
+  .ch-temp {font-size:21px}
+}
+@media (max-width:1260px) {
+  :root {--gap:10px;--x:13px;--pad:12px;--title:15px}
+  .lower {grid-template-columns:minmax(0,2.2fr) minmax(296px,1fr)}
+  .upper {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .channel {padding:0 8px}
+  .micro {width:39%}
+  .reading {padding-left:1.25vw}
+  .reading strong {font-size:24px}
+  .reading dt {font-size:12px;gap:5px}
+  .curve-head {gap:5px}
+  .curve-head h2 {gap:5px}
+  .curve-tabs button {padding-inline:8px}
+  .legend {gap:9px;margin-left:4px}
+  .legend button {gap:4px}
+  .swatch {width:12px}
+  .states,.actions {gap:8px}
+  .states .pair {gap:5px}
+  .states .pair svg {display:none}
+  .action {padding-inline:14px}
+  .ch-temp {font-size:20px;gap:4px}
+}
+@media (max-height:728px) {
+  :root {--gap:9px;--head:50px;--foot:56px;--ph:40px;--pad:12px;--small:12px;--text:13px;--title:15px;--radius:11px}
+  .interface {grid-template-rows:70px minmax(230px,1.23fr) minmax(178px,1fr)}
+  .reading {gap:3px}
+  .reading strong {font-size:24px}
+  .thermal {gap:6px}
+  .ch-temp {font-size:19px}
+  .channel-line,.channel .unit {font-size:11.5px}
+  .action {height:37px}
+  .curve-head {height:42px}
+  .progress-dial strong {font-size:20px}
+  .counter {margin-top:0}
+  .stable-list {margin-top:4px}
+  .condition {font-size:12.5px}
+  .plot-area {margin-bottom:4px}
+  h1 {font-size:19px}
+}
+@media (max-height:660px) {
+  :root {--head:47px;--foot:52px;--ph:36px;--gap:8px}
+  .interface {grid-template-rows:63px minmax(224px,1.23fr) minmax(180px,1fr)}
+  .channel {padding-block:0}
+  .ch-temp {font-size:18px}
+  .curve-head {height:38px}
+  .progress-dial strong {font-size:18px}
+  .stable-list {margin:2px 12px 4px}
+  .curve-head h2 .unit {font-size:12px}
+}
+@media (max-width:1080px) {
+  .lower {grid-template-columns:minmax(0,2.12fr) minmax(276px,1fr)}
+  .curve-head .ic:first-child {display:none}
+  .curve-head .icon-button .ic {display:block}
+  .micro {width:35%}
+  .accumulation {gap:10px}
+  .states {gap:6px}
+  .action {padding-inline:13px; min-width:0}
+  .counter b {font-size:21px}
+  .flag {padding:4px 6px}
+}
+@media (max-width:965px) {
+  .frame {height:auto; grid-template-rows:var(--head) auto auto}
+  .interface {grid-template-rows:auto auto auto}
+  .upper,.lower {grid-template-columns:minmax(0,1fr)}
+  .plate {height:370px}
+  .thermal {grid-template-rows:repeat(4,65px)}
+  .curves:not(.maximized) {height:290px}
+  .stability {height:290px}
+  .bottom {flex-wrap:wrap; padding-block:12px; justify-content:center}
+  .readings {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .reading {padding-left:12px;min-height:72px}
+  .reading:nth-child(5):before {display:none}
+  .tools .baud {display:none}
+  .legend {gap:8px}
+  .curve-head {min-height:46px;height:auto;flex-wrap:wrap;padding-block:6px}
+}
+@media (max-width:680px) {
+  :root{--x:8px;--pad:10px}
+  .mark,.device,.reading dt svg,.micro,.states b+.ic {display:none}
+  .reading strong {font-size:17px}
+  .reading dd {gap:3px}
+  .tools,.toolgroup,.brand,.actions,.states {gap:4px}
+  .toolgroup {padding-left:0;border:0}
+  .toolgroup button {width:26px}
+  h1 {font-size:15px;letter-spacing:0}
+  .port {font-size:12px;gap:2px;padding:0}
+  .action {padding-inline:8px!important; min-width:0!important;font-size:13px}
+  .actions .ic {display:none}
+  .states .pair,.state {font-size:11px}
+  .plate {height:325px}
+  .diagram {overflow-x:auto}
+  .diagram>svg {min-width:565px}
+  .plate .scale i {width:32px}
+  .legend {order:3;width:100%;justify-content:space-around}
+  .curve-tabs {margin-left:auto}
+  .curve-head h2 {font-size:13px}
+  .curve-head .unit {display:none}
+  .curve-tabs button {padding:6px}
+  .channel .ch-temp {font-size:16px}
+  .field {grid-template-columns:100px minmax(0,1fr) 34px}
+  .dialog-actions .action {padding-inline:10px}
+  .dialog-actions {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

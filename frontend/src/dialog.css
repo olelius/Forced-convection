@@ -1,0 +1,36 @@
+/* 查询、参数和二次确认都使用原生对话框的焦点管理。 */
+dialog {
+  margin:auto; padding:0; color:var(--ink); background:white; width:min(490px,94vw); max-width:96vw;
+  border:var(--line); border-radius:var(--radius); box-shadow:0 16px 64px #0a173035;
+}
+dialog::backdrop {background:#09172573;backdrop-filter:blur(3px)}
+dialog.wide {width:min(1510px,96vw)}
+.dialog-head { justify-content:space-between; padding:14px 20px; border-bottom:var(--line) }
+.dialog-body { padding:18px 22px 22px; font-size:14px; line-height:1.8 }
+.dialog-actions { justify-content:flex-end; gap:10px; margin-top:20px }
+.dialog-actions .action {font-size:14px;height:38px;padding:0 18px}
+.dialog-body p+p { margin-top:10px }
+.field { display:grid; grid-template-columns:132px minmax(0,1fr) 34px; align-items:center; gap:10px;
+  padding:9px 0; border-bottom:var(--line) }
+.field input,.field select { min-width:0; border:1px solid var(--stroke); border-radius:6px; padding:6px 8px; height:36px }
+.field input:disabled,.field select:disabled {background:#f4f7fc; color:var(--sub)}
+.field .icon-button {background:var(--soft);color:var(--blue)}
+.field .icon-button:disabled {background:var(--tile);color:#8898b1}
+.help {font-size:13px; color:var(--sub); margin:8px 0}
+.error-text {color:var(--danger);margin-top:14px}
+.notice-text {color:var(--ok);margin-top:14px}
+.error-text,.notice-text,.alert span {overflow-wrap:anywhere}
+.table-scroll {overflow:auto; max-height:60vh; min-height:180px; border:var(--line); border-radius:8px}
+table {border-collapse:separate; border-spacing:0; width:100%; white-space:nowrap; font-size:13px;text-align:center}
+th,td { padding:10px; border-right:var(--line); border-bottom:var(--line) }
+th {background:var(--tile);font-weight:600}
+thead th {position:sticky;top:0;z-index:1}
+thead th:first-child,tbody th {position:sticky;left:0}
+thead th:first-child {z-index:2}
+tbody tr {cursor:pointer}
+tbody tr:hover {background:#f4f7fc}
+tbody tr.selected, tbody tr.selected th {background:#e0eeff;color:#114fbd}
+.no-data {padding:55px 0; text-align:center; color:var(--sub)}
+.context-delete {position:fixed; padding:9px 22px; background:white; color:var(--danger); border-radius:8px;
+  border:var(--line); box-shadow:0 5px 24px #132a4860; z-index:3}
+.context-delete:hover {background:#fff4f5}

@@ -1,0 +1,181 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* 以 A 版的排版和读数层级为主，保留 C 版的平板、测点和气流示意。 */
+:root {
+  font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  color-scheme:light;
+  --bg:#f0f4fa; --ink:#142744; --sub:#526782; --blue:#175fe4;
+  --soft:#eaf2ff; --tile:#f4f7fc; --ok:#087457; --danger:#b63548;
+  --stroke:#cbd8e8; --border:#dfe7f2; --line:1px solid var(--border);
+  --digit:"Bahnschrift","Segoe UI",Arial,sans-serif;
+  --gap:clamp(12px,1.72vh,24px); --x:clamp(15px,1.64vw,42px);
+  --pad:clamp(14px,1.24vw,26px); --radius:14px;
+  --head:clamp(56px,7.4vh,84px); --foot:clamp(64px,8vh,94px);
+  --title:clamp(16px,1.12vw,22px); --small:clamp(12px,.89vw,17px);
+  --text:clamp(13px,.97vw,18px); --ph:clamp(44px,5.55vh,64px);
+  --unit:clamp(12px,.91vw,17px);
+}
+* { box-sizing:border-box }
+body, h1, h2, p, dl, dd { margin:0 }
+body { background:var(--bg); color:var(--ink); font-size:var(--text); font-variant-numeric:tabular-nums }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer; border:none; padding:0; background:none; flex-shrink:0;
+  display:inline-flex; justify-content:center; align-items:center; gap:7px; white-space:nowrap;
+  transition:background .14s,color .14s,border-color .14s }
+button:disabled { cursor:not-allowed }
+button:not(:disabled):active { transform:translateY(1px) }
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline:3px solid #5486fa; outline-offset:2px
+}
+h1,h2,.condition,.state,.tools,.reading,.states,.pair,.channel-line,.flag {white-space:nowrap}
+h1 { font-size:clamp(19px,1.48vw,28px); font-weight:650; letter-spacing:.035em; line-height:1.3 }
+h2 { display:flex; align-items:center; gap:8px; font-size:var(--title); font-weight:650; letter-spacing:.015em }
+h2>.ic { color:var(--blue); width:1.15em; height:1.15em; stroke-width:1.95 }
+svg {display:block}
+.ic { width:1.23em; height:1.23em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0 }
+.frame { height:100vh; height:100svh; min-height:606px; display:grid; grid-template-rows:var(--head) minmax(0,1fr) var(--foot) }
+.topbar,.bottom,.pair,.states,.actions,.tools,.brand,.device,.channel-line,.box-title,.curve-head,
+.scale,.condition,.legend,.curve-tabs,.dialog-head,.dialog-actions,.flag,.aux {
+  display:flex; align-items:center;
+}
+.topbar,.bottom { padding:0 var(--x); background:white; justify-content:space-between }
+.topbar { border-bottom:var(--line) }
+.brand { gap:13px }
+.mark { display:grid; place-items:center; width:clamp(34px,4.3vh,48px); aspect-ratio:1; color:white;
+  border-radius:11px; background:linear-gradient(145deg,#418aff,#1357dc); box-shadow:0 2px 4px #0e5fe329 }
+.mark svg { width:76%; height:76% }
+.tools { gap:clamp(10px,1vw,20px); color:var(--sub) }
+.toolgroup { border-left:var(--line); gap:4px; padding-left:clamp(9px,.9vw,20px) }
+.device { gap:9px; font-weight:560 }
+.dot { width:8px; height:8px; border-radius:50%; background:#7890ac; box-shadow:0 0 0 4px #ecf2f9 }
+.online { color:var(--ok) }
+.online .dot { background:#0aa87b; box-shadow:0 0 0 4px #e3f7ef }
+.fault,.state.fault { color:var(--danger) }
+.fault .dot { background:#c5493e; box-shadow:0 0 0 4px #ffeee9 }
+.port { padding:6px; border-radius:6px; gap:5px }
+.port .ic:last-child { width:14px }
+.icon-button { width:34px; height:34px; border-radius:8px; color:var(--sub) }
+.icon-button .ic { width:19px; height:19px }
+.icon-button:hover,.port:hover,.action:not(:disabled):hover,.curve-tabs button:not([aria-pressed=true]):hover {
+  color:var(--blue); background:var(--soft)
+}
+.interface { display:grid; gap:var(--gap); padding:var(--gap) var(--x); min-height:0;
+  grid-template-rows:clamp(80px,10.6vh,124px) minmax(275px,1.23fr) minmax(208px,1fr) }
+.upper,.lower { display:grid; gap:var(--gap); min-height:0 }
+.upper { grid-template-columns:minmax(0,1.38fr) minmax(0,1fr) }
+.lower { grid-template-columns:minmax(0,2.45fr) minmax(320px,1fr) }
+.box { background:white; border:var(--line); border-radius:var(--radius);
+  box-shadow:0 2px 5px #173e790c,0 1px 2px #183d7305; position:relative;
+  min-height:0; min-width:0; display:flex; flex-direction:column }
+.box-title,.curve-head { justify-content:space-between; padding:0 var(--pad); height:var(--ph); flex:none; gap:12px }
+.aux,.scale { gap:6px; color:var(--sub); font-size:var(--small); white-space:nowrap }
+.readings { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); padding:0 .4vw }
+.reading { display:flex; flex-direction:column; justify-content:center; padding-left:clamp(12px,1.69vw,48px);
+  min-width:0; gap:clamp(5px,.8vh,10px); position:relative }
+.reading:not(:first-child):before { content:""; position:absolute; left:0; width:1px; height:52%; background:var(--border) }
+.reading dt { display:flex; align-items:center; gap:7px; font-weight:500; color:var(--sub); line-height:1.35 }
+.reading .ic { width:1.18em; height:1.18em; stroke-width:2 }
+.reading dd,.ch-temp { display:flex; align-items:baseline; gap:6px }
+.reading strong,.ch-temp,.accumulation strong,.counter,.states b {
+  font-family:var(--digit); font-variant-numeric:tabular-nums; letter-spacing:-.018em; font-weight:550
+}
+.reading strong { font-size:clamp(25px,min(2.07vw,3.75vh),43px); line-height:1.12 }
+.reading:nth-child(3) strong {color:var(--blue)}
+.unit { color:var(--sub); font:450 var(--unit) "Segoe UI",sans-serif }
+
+/* SVG 保持真实 DOM 热点；板面只做数据相对色标，不修改传感器顺序。 */
+.plate { background:linear-gradient(116deg,#fff,#f9fcff 54%,#eff8ff); isolation:isolate; overflow:hidden }
+.plate:before { content:""; pointer-events:none; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(#73a7d12e .92px,transparent 1px) center/16px 16px;
+  mask-image:linear-gradient(0deg,transparent,#000 28%,#000 70%,transparent) }
+.scale i { width:clamp(62px,7.6vw,148px); height:7px; border-radius:5px;
+  background:linear-gradient(90deg,#48a7c6,#6bcaba,#ebdb81,#faaf50,#e3683d) }
+.map-info { position:relative; display:inline-flex; align-items:center; cursor:help; color:var(--sub); font-size:13px }
+.map-info [role=tooltip] { display:none; position:absolute; z-index:2; top:calc(100% + 7px); left:0;
+  transform:translateX(-50%); border-radius:6px; padding:6px 10px; color:white; background:var(--ink);
+  font-weight:400; letter-spacing:0; line-height:1.5 }
+.map-info:hover [role=tooltip],.map-info:focus-visible [role=tooltip] { display:block }
+.diagram { flex:1; min-height:0; position:relative; margin-bottom:calc(var(--pad) * .66) }
+.diagram>svg { width:100%; height:100%; position:absolute; inset:0 }
+.probe { cursor:pointer; color:#557d91 }
+.probe .sensor { fill:white; stroke:#31576a }
+.probe text { text-anchor:middle; dominant-baseline:central; font-weight:550; fill:var(--sub) }
+.probe .probe-temp { font-weight:670; fill:var(--ink) }
+.probe .sign { fill:transparent }
+.probe:hover .sign,.probe:focus-visible .sign { fill:#dcecff }
+.probe:focus-visible { outline:none }
+.probe:focus-visible .sign { stroke:var(--blue); stroke-width:2 }
+.probe.active {color:var(--blue)}
+.probe.active .sign { fill:var(--blue); filter:url(#tick-shadow) }
+.probe.active text {fill:white}
+.probe.active .sensor {stroke:var(--blue)}
+.pair {gap:7px}
+.thermal { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(0,1fr)); gap:clamp(7px,1vh,14px); padding:0 var(--pad) var(--pad) }
+.channel { background:var(--tile); font-size:var(--small); min-width:0; border:1px solid transparent; border-radius:8px;
+  flex-direction:column; align-items:stretch; padding:0 clamp(10px,1vw,26px); gap:2px; line-height:1.16 }
+.channel:hover { border-color:#9ab9f5; background:var(--soft) }
+.channel[aria-pressed=true] { border-color:var(--blue); color:var(--blue); background:var(--soft); box-shadow:inset 0 0 0 .25px var(--blue) }
+.channel-line { color:var(--sub); font-weight:550; gap:4px; justify-content:space-between }
+.channel[aria-pressed=true] .channel-line {color:inherit}
+.ch-temp {font-size:clamp(20px,min(1.73vw,2.8vh),34px)}
+.micro { width:47%; height:clamp(13px,1.7vh,23px); color:#4d8df4; overflow:visible }
+
+/* 稳态详情与曲线共用下排。 */
+.flag { font-size:var(--small); line-height:1.3; font-weight:550; border-radius:22px;
+  padding:4px 9px; background:var(--soft); color:var(--blue) }
+.flag.passed { background:#e3f7ef; color:var(--ok) }
+.accumulation { min-height:0; flex:1.05; display:flex; align-items:center; justify-content:center; gap:clamp(16px,1.8vw,44px) }
+.progress-dial { position:relative; height:92%; max-height:150px; aspect-ratio:1; display:grid; place-items:center }
+.progress-dial svg { width:100%; height:100%; position:absolute; inset:0 }
+.progress-dial strong { color:var(--blue); line-height:1; font-size:clamp(22px,min(2vw,3vh),40px); padding-top:4px }
+.progress-dial small {font-size:.56em}
+.detail {color:var(--sub)}
+.counter { font-size:clamp(15px,1.23vw,23px); color:var(--sub); margin-top:3px; line-height:1.25; font-weight:450 }
+.counter b { font-size:1.58em; color:var(--ink); font-weight:560 }
+.stable-list { margin:clamp(5px,1vh,15px) var(--pad) 6px; flex:1.1; display:grid; grid-template-rows:repeat(3,1fr) }
+.condition { color:var(--sub); border-top:var(--line); justify-content:space-between; gap:6px }
+.condition dd { font-weight:550; color:var(--ink); display:flex; align-items:center; gap:5px }
+.condition .pass {color:var(--ok)}
+.curve-head { height:calc(var(--ph) + 5px); padding-right:calc(var(--pad) - 5px); gap:10px }
+.legend { margin-right:auto; margin-left:clamp(4px,1.1vw,24px); gap:clamp(10px,1.12vw,24px); color:var(--sub); font-size:var(--small) }
+.legend button { gap:6px; padding:6px 0; font-weight:550 }
+.legend button:disabled {cursor:default}
+.legend button[aria-pressed=false] {opacity:.6;text-decoration:line-through}
+.swatch { height:2px; display:inline-flex; width:18px; align-items:center; justify-content:center; background:var(--tone); border-radius:3px }
+.swatch:after { content:""; width:5px; height:5px; border:2px solid var(--tone); background:white; border-radius:50% }
+.curve-tabs { padding:3px; background:var(--tile); border-radius:8px; gap:2px }
+.curve-tabs button { color:var(--sub); font-size:var(--small); line-height:1.2; font-weight:500;
+  padding:7px clamp(10px,1vw,20px); border-radius:6px }
+.curve-tabs [aria-pressed=true] { color:var(--blue); background:white; box-shadow:0 1px 4px #1029461c; font-weight:650 }
+.plot-area { flex:1; min-height:0; position:relative; margin:0 10px 9px 0 }
+.chart { width:100%; height:100%; position:absolute; inset:0 }
+.chart-empty { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); padding:6px 12px;
+  background:#ffffffed; color:var(--sub); font-size:var(--text); pointer-events:none }
+.curves.maximized {position:fixed; inset:2vw; z-index:8; box-shadow:0 0 0 150vmax #0b203990}
+
+/* 启动与暂停沿用 V1 的四个操作入口。 */
+.bottom { border-top:var(--line); gap:14px; box-shadow:0 -3px 12px #193b6604 }
+.actions,.states {gap:clamp(9px,.95vw,22px)}
+.state { color:var(--blue); display:flex; align-items:center; gap:8px; font-weight:600 }
+.states .pair { color:var(--sub) }
+.states b { color:var(--ink); font-weight:520; font-size:1.18em; line-height:1.1 }
+.sep { width:1px; height:18px; background:var(--border); margin:0 3px }
+.action { font-size:clamp(14px,1vw,19px); font-weight:550; border:1px solid var(--stroke);
+  padding:0 clamp(16px,1.64vw,36px); border-radius:8px; height:clamp(38px,4.7vh,54px); background:white }
+.action .ic {width:18px;height:18px}
+.action.primary,.action.primary:not(:disabled):hover { min-width:clamp(108px,8.5vw,176px);
+  background:var(--blue); color:white; border-color:var(--blue); box-shadow:0 3px 8px #215cd32a }
+.primary:hover {filter:brightness(.94)}
+.action:disabled { background:var(--tile); color:#77889c; border-color:var(--border); box-shadow:none }
+.action.danger { color:var(--danger); background:transparent; border-color:transparent; padding:0 8px }
+.action.danger:disabled {color:#77889c}
+.action.danger:not(:disabled):hover {color:var(--danger);background:#ffefef}
+.action.destructive,.action.destructive:not(:disabled):hover { background:var(--danger); color:white; border:none }
+.alert,.toast { position:fixed; bottom:calc(var(--foot) + 14px); left:50%; transform:translateX(-50%);
+  background:var(--ink); color:white; padding:12px 22px; border-radius:8px; box-shadow:0 4px 24px #13214120;
+  z-index:10; display:flex; align-items:center; gap:12px; max-width:90vw }
+.alert { background:#fff6ed; border:1px solid #ffcda8; color:#9f4613 }
+.alert button {font-weight:650}

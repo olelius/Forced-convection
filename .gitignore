@@ -15,6 +15,12 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+node_modules/
+*.tsbuildinfo
+.vite/
+.webview/
+*.log
+*.pid
 
 # 实验运行时数据库及 SQLite 临时文件
 experiment.db

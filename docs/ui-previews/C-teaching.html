@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="强迫对流换热实验系统 · 可视化实验教学 · 本地静态界面预览，不连接实验设备">
+<title>C · 可视化实验教学 | 强迫对流换热实验系统</title>
+<style>
+/* 主界面：所有资源内联，双击打开即可预览。 */
+*{box-sizing:border-box}
+:root{
+  font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  --digit:"Bahnschrift","Segoe UI",Arial,sans-serif;
+  --g:clamp(12px,1.8vh,22px);--x:clamp(18px,1.7vw,42px);
+  --head:clamp(60px,7.5vh,82px);--foot:clamp(66px,8vh,90px);
+  --title:clamp(16px,1.12vw,21px);--small:clamp(12px,.91vw,16px);
+  --label:clamp(13px,.99vw,17px);--ph:clamp(46px,5.7vh,64px);
+  --p:clamp(14px,1.28vw,26px);--line:1px solid var(--border);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--label);font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0;transition:color .15s,background .15s,border-color .15s}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button:disabled{cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+button,.with-icon,.flex,.brand,.pair,.readings,.mark,.box-title,.topbar,.tools,.bottom,.actions,.states,.flag,.legend,.curve-tabs,.curve-head,.intro,.row,.condition,.channel-line,.chart-legend,.history-controls{display:flex;align-items:center}
+button,.mark,.flag{justify-content:center;flex-shrink:0;gap:7px}
+button,h1,h2,h3,.brand,.reading,.condition,.tools,.states,.flag,.keys{white-space:nowrap}
+em,i,b,strong,small{font-style:normal}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+ul{list-style:none;padding:0}
+h1{font-size:clamp(19px,1.48vw,27px);font-weight:650;letter-spacing:.035em;line-height:1.28}
+h2{font-size:var(--title);font-weight:650;letter-spacing:.015em}
+svg{display:block;overflow:visible}
+.ic{width:1.23em;height:1.23em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num,.reading strong,.ch-temp,.counter,.tally,.timer,.value{font-family:var(--digit);font-variant-numeric:tabular-nums;letter-spacing:-.018em}
+.frame{display:grid;grid-template-rows:var(--head) minmax(0,1fr) var(--foot);height:100vh;height:100svh;min-height:606px}
+.frame>*{min-width:0}
+.topbar,.bottom{justify-content:space-between;padding:0 var(--x);background:var(--surface);position:relative}
+.topbar{border-bottom:var(--line)}
+.brand{gap:13px}
+.mark{width:clamp(34px,4.3vh,48px);aspect-ratio:1;background:var(--accent);border-radius:11px;color:white}
+.mark svg{width:76%;height:76%}
+.demo{font-size:12px;font-weight:550;line-height:1.6;padding:1px 8px;border-radius:5px;color:var(--sub);background:var(--tile);border:var(--line)}
+.tools{gap:clamp(10px,1vw,20px);font-size:var(--label);color:var(--sub)}
+.tools .link{gap:7px}
+.tools .link+.link{margin-left:-5px}
+.dot{display:inline-block;border-radius:50%;width:8px;height:8px;background:var(--ok);flex-shrink:0}
+.online{display:flex;align-items:center;gap:9px;color:var(--ok-text);font-weight:600}
+.online .dot{box-shadow:0 0 0 4px var(--ok-faint)}
+.toolgroup{border-left:var(--line);padding-left:clamp(9px,.9vw,20px);gap:4px}
+.icon-button{width:34px;height:34px;border-radius:var(--r2);color:var(--sub)}
+.icon-button .ic{width:19px;height:19px}
+.icon-button:hover,.secondary:hover,.curve-tabs button:not(.active):hover{color:var(--accent);background:var(--soft)}
+.interface{display:grid;padding:var(--g) var(--x);gap:var(--g);min-height:0}
+.box{background:var(--surface);border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);position:relative;min-height:0;min-width:0;display:flex;flex-direction:column}
+.box-title,.curve-head{justify-content:space-between;padding:0 var(--p);height:var(--ph);flex:none;gap:12px}
+.with-icon,.pair{gap:8px}
+.with-icon>.ic{color:var(--accent);width:1.17em;height:1.17em;stroke-width:1.95}
+.aux{display:inline-flex;align-items:center;gap:6px;font-size:var(--small);color:var(--sub);font-weight:400;white-space:nowrap}
+.flag{background:var(--soft);border-radius:5px;padding:4px 8px;line-height:1.3;color:var(--accent);font-weight:550;font-size:var(--small)}
+.readings{grid-area:meters;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.reading{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:5px;position:relative}
+.reading dt{display:flex;align-items:center;gap:7px;color:var(--sub);font-weight:500;line-height:1.35}
+.reading dd{display:flex;align-items:baseline;gap:6px}
+.reading strong{font-size:clamp(26px,min(2.05vw,3.75vh),42px);font-weight:580;line-height:1.12}
+.unit,.c-unit{font-family:"Segoe UI",sans-serif;color:var(--sub);font-weight:450;font-size:var(--label)}
+.plate{grid-area:plate}
+.diagram{flex:1;min-height:0;position:relative}
+.diagram>svg,.chart>svg{width:100%;height:100%;position:absolute;inset:0;overflow:hidden;display:block}
+[data-probe]{cursor:pointer;outline:none}
+[data-probe]:focus-visible .focus-band,[data-probe]:hover .focus-band{opacity:.8}
+.channels{grid-area:channels}
+.thermal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(7px,1vh,13px);padding:0 var(--p) var(--p)}
+.channel{background:var(--tile);font-size:var(--small);min-width:0;border:1px solid transparent;border-radius:var(--r2);position:relative;display:flex;align-items:stretch;flex-direction:column;justify-content:center;text-align:left;color:var(--ink);gap:1px;line-height:1.16}
+.channel:hover{border-color:var(--tone);background:var(--soft)}
+.channel.chosen{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.channel-line{color:var(--sub);font-weight:550;gap:4px;justify-content:space-between}
+.channel.chosen .channel-line{color:inherit}
+.ch-temp{display:flex;align-items:baseline;gap:5px;font-size:clamp(20px,min(1.73vw,2.8vh),34px);font-weight:550}
+.c-unit{font-size:var(--small)}
+.micro{overflow:visible}
+.stability{grid-area:status}
+.stable-list{display:grid}
+.condition,.row{justify-content:space-between;color:var(--sub);gap:6px}
+.condition b{font-weight:550;color:var(--ink)}
+.condition .pass{color:var(--ok-text);display:flex;align-items:center;gap:4px}
+.pass .ic{width:16px}
+.progress{height:8px;width:100%;background:var(--rail);border-radius:9px;overflow:hidden}
+.progress span{width:84%;height:100%;display:block;background:var(--accent);border-radius:inherit}
+.curves{grid-area:curves}
+.curve-head{padding-right:calc(var(--p) - 4px)}
+.curve-head .legend{margin-right:auto;margin-left:clamp(6px,1.3vw,28px)}
+.legend{gap:clamp(12px,1.5vw,30px);font-size:var(--small);color:var(--sub)}
+.key{font-variant-numeric:tabular-nums;display:flex;gap:7px;align-items:center;white-space:nowrap;font-weight:550}
+.swatch{height:2.5px;display:inline-flex;width:18px;align-items:center;justify-content:center;background:var(--key);border-radius:3px}
+.swatch:after{content:"";width:5px;height:5px;border:2px solid var(--key);background:var(--surface);border-radius:50%}
+.curve-tabs{padding:3px;background:var(--tile);border-radius:var(--r2);gap:2px}
+.curve-tabs button{color:var(--sub);font-size:var(--small);line-height:1.2;font-weight:500;padding:7px clamp(10px,1vw,19px);border-radius:calc(var(--r2) - 2px)}
+.curve-tabs .active{color:var(--accent);background:var(--surface);box-shadow:0 1px 4px #1029461c;font-weight:650}
+.chart{min-height:0;position:relative;flex:1;padding:0;margin:0 var(--p) 9px;cursor:crosshair}
+.plot-focus{display:none;pointer-events:none;position:absolute;top:12px;bottom:28px;border-left:1px dashed var(--sub)}
+.plot-tip{z-index:2;display:none;position:absolute;pointer-events:none;min-width:134px;top:5px;padding:10px 13px;border-radius:var(--r2);color:var(--ink);background:var(--surface);border:var(--line);box-shadow:0 3px 16px #071e3a20;font-size:13px}
+.plot-tip b{display:block;font-weight:600;margin-bottom:4px}
+.plot-tip .row{font-size:12px;line-height:1.7;gap:10px}
+.plot-tip strong{color:var(--ink)}
+.curves.maximized{position:fixed;inset:clamp(8px,2vw,48px);z-index:8;box-shadow:0 0 0 150vmax #0b203990;grid-area:auto}
+.bottom{border-top:var(--line);gap:15px}
+.actions,.states{gap:clamp(9px,.95vw,22px)}
+.state{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600}
+.state .ic{width:19px;height:19px}
+.states .pair{font-size:var(--label);color:var(--sub)}
+.timer,.tally{color:var(--ink);font-size:1.18em;line-height:1.1;font-weight:520}
+.sep{height:18px;width:1px;background:var(--border);margin:0 3px}
+.action{font-size:clamp(14px,1vw,18px);font-weight:560;border:1px solid var(--stroke);padding:0 clamp(16px,1.7vw,36px);border-radius:var(--r2);height:clamp(38px,4.7vh,52px);background:var(--surface)}
+.action .ic{width:18px;height:18px}
+.action.primary{min-width:clamp(108px,8.5vw,172px);background:var(--accent);border-color:var(--accent);color:var(--on);box-shadow:var(--btn-shadow,none)}
+.primary:hover{filter:brightness(.94)}
+.action:disabled{opacity:.63;background:var(--tile);color:var(--sub);border-color:var(--border);box-shadow:none}
+.action.danger{color:var(--danger);border-color:transparent;background:none;padding:0 clamp(6px,.8vw,14px)}
+.action.danger:hover{background:var(--redsoft,#ff776714)}
+.paused .state{color:var(--notice)}
+dialog{padding:0;background:var(--surface);color:var(--ink);border:var(--line);border-radius:var(--r);width:min(450px,94vw);max-width:96vw;box-shadow:0 16px 64px #0a173035}
+dialog::backdrop{background:#09172573;backdrop-filter:blur(3px)}
+dialog h2{white-space:normal}
+.dialog-head{padding:16px 20px;border-bottom:var(--line);display:flex;align-items:center;justify-content:space-between}
+.dialog-body{padding:18px 22px 24px;line-height:1.8}
+.dialog-body .row{padding:7px 0;border-bottom:var(--line)}
+.dialog-body p{font-size:14px;color:var(--sub)}
+.dialog-body b,.dialog-body strong{color:var(--ink);font-weight:600}
+.dialog-body dl{margin-bottom:14px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+dialog .dialog-actions .action{font-size:14px;height:38px;padding:0 18px}
+dialog .destructive{background:var(--danger);color:var(--surface);border:0}
+dialog.records{width:min(1360px,96vw)}
+.table-scroll{overflow:auto;max-height:60vh;border:var(--line);border-radius:var(--r2);margin-bottom:15px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;text-align:center}
+th,td{padding:10px 12px;border-right:var(--line)}
+th{background:var(--tile);font-weight:600}
+td{border-top:var(--line)}
+.empty{color:var(--sub);height:95px}
+.message{position:fixed;bottom:calc(var(--foot) + 14px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:12px 22px;border-radius:var(--r2);box-shadow:0 4px 24px #13214120;z-index:10;pointer-events:none}
+[hidden]{display:none!important}
+@media (max-height:810px) and (min-width:980px){
+  :root{--g:12px;--ph:44px;--p:15px;--head:56px;--foot:64px}
+  .channel{gap:1px}
+  .curve-tabs button{padding-top:5px;padding-bottom:5px}
+  .mark{width:34px}
+}
+@media (max-width:1250px){.states{gap:9px}.states .pair{gap:5px}.action{padding:0 15px}.tools{gap:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* C · 以试件为中心的教学视图，热色对应温度，青绿色对应气流与操作。 */
+:root{
+  --bg:#f3f5f1;--surface:#fff;--tile:#f1f5f2;--ink:#193b38;--sub:#546d6a;
+  --accent:#007666;--on:#fff;--soft:#e1f4ed;--tone:#78bdb1;--rail:#ddeadf;
+  --border:#dce6e0;--stroke:#bdcec8;--ok:#079773;--ok-text:#00745c;--ok-faint:#ddf7ee;
+  --danger:#bd4634;--notice:#ae561f;--r:18px;--r2:10px;--shadow:0 2px 4px #224d3c05;
+  --digit:"Segoe UI","Microsoft YaHei UI",sans-serif;--x:clamp(18px,2vw,45px);
+}
+.mark{border-radius:50%;background:var(--accent)}
+.brand .demo,.flag,.curve-tabs,.curve-tabs button{border-radius:32px}
+.brand .demo{background:var(--soft);color:var(--accent);border-color:transparent;padding-left:11px;padding-right:11px}
+.interface{
+  grid-template-areas:"plate meters" "curves status";
+  grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);
+  grid-template-rows:minmax(324px,1.38fr) minmax(230px,1fr);
+}
+h2{font-size:clamp(17px,1.22vw,23px)}
+.with-icon{gap:9px}
+.with-icon>.ic{width:20px}
+.plate{background:linear-gradient(120deg,#fff 0%,#f8fcfa 53%,#edf8f3);isolation:isolate;overflow:hidden}
+.plate:before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(#89bab62e .95px,transparent 1px) center/16px 16px;mask-image:linear-gradient(0deg,transparent,#000 28%,#000 70%,transparent)}
+.plate .box-title{height:calc(var(--ph) + 2px)}
+.plate .with-icon>.ic{width:22px;height:22px}
+.scale{display:flex;align-items:center;gap:9px;color:var(--sub);font-weight:500;font-size:var(--small)}
+.scale i{width:clamp(75px,8vw,145px);height:7px;background:linear-gradient(90deg,#52b4b4,#94ccba,#efda85,#f6a950,#e0693d);border-radius:5px}
+.probe-detail{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 var(--p) 0;border-top:var(--line);height:clamp(45px,6vh,68px);flex-shrink:0;color:var(--sub);font-size:var(--small)}
+.probe-detail .channel-num{color:var(--accent);font-weight:700;letter-spacing:.02em}
+.probe-detail #picked-value{color:var(--ink);font-size:var(--label)}
+.probe-detail .pair{gap:7px}
+.probe-detail .ic{width:16px;height:16px}
+.probe-detail .divider{height:14px;width:1px;background:var(--stroke);margin:0 6px}
+.readings{display:flex}
+.readings dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.24fr 1fr 1fr 1fr;flex:1;padding:0 var(--p) 7px;gap:0 clamp(12px,1.46vw,28px)}
+.reading{padding-left:4px;gap:2px;min-height:0}
+.reading:nth-child(3){order:-1;grid-column:1/-1;background:linear-gradient(99deg,#fff2dd,#fff7e9);border-radius:var(--r2);padding:0 4%;isolation:isolate;margin-bottom:4px}
+.reading:nth-child(3) .ic,.reading:nth-child(3) dt,.reading:nth-child(3) .unit{color:#99511b}
+.reading:nth-child(3) strong{color:#b95314;font-size:clamp(26px,min(2.17vw,3.55vh),42px);line-height:1.37}
+.reading:nth-child(n+4){border-top:var(--line)}
+.reading dt{gap:7px;font-size:var(--label)}
+.reading strong{font-size:clamp(21px,min(1.67vw,2.85vh),32px);font-weight:610;letter-spacing:-.02em;line-height:1.25}
+.reading dt>.ic{width:16px;height:16px;color:var(--accent)}
+.power-history{width:49%;height:55%;position:absolute;right:4%;top:22%;z-index:-1}
+.reading .micro{color:#e18529;width:100%;height:100%}
+.reading .unit{font-size:var(--label)}
+.curve-head{height:calc(var(--ph) + 6px);gap:8px}
+.curve-head .legend{gap:clamp(10px,1.1vw,23px);margin-left:.68vw}
+.curve-tabs button{padding:7px clamp(10px,.86vw,20px)}
+.curve-tabs .active{background:var(--accent);color:white}
+.chart{margin-bottom:13px}
+.stability .flag{color:#985014;background:#fff1d8;padding:5px 10px}
+.stability .flag .dot{height:6px;width:6px;background:#de791f}
+.meter-content{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.45vh,20px);padding:0 var(--p) 5px;flex:1}
+.meter-content .num{font-size:clamp(21px,1.6vw,32px);color:var(--accent);font-weight:650;line-height:1.1}
+.counter{margin-left:10px;font-size:var(--label);color:var(--sub)}
+.counter b{font-weight:650;color:var(--ink);font-size:1.32em}
+.progress{height:clamp(8px,1.2vh,14px)}
+.progress span{background:linear-gradient(90deg,#047867,#27b29d)}
+.stable-list{margin:0 var(--p) 10px;flex:1.5;display:grid;grid-template-rows:repeat(3,1fr)}
+.condition{border-top:var(--line)}
+.action{border-radius:32px}
+.bottom .action.primary{padding-left:clamp(26px,2.6vw,55px);padding-right:clamp(26px,2.6vw,55px)}
+@media (max-width:1300px){.curve-head .legend{gap:10px;margin-left:4px}.swatch{width:13px}.curve-tabs button{padding:6px 8px}.key{gap:4px}.curve-head .with-icon{gap:6px}.probe-detail .divider{margin:0 3px}}
+@media (max-height:810px) and (min-width:980px){.reading dt{font-size:13px}.reading .unit{font-size:12px}.reading:nth-child(3){flex-direction:row;justify-content:flex-start;align-items:center;gap:15px}.reading:nth-child(3) .power-history{width:38%}.reading:nth-child(3) strong{font-size:24px}.curve-tabs button{padding-left:10px;padding-right:10px}}
+
+/* 桌面小窗口：优先保证实验操作区与整个仪表盘同屏。 */
+@media(min-width:980px) and (max-width:1179px){
+  :root{--g:10px;--x:12px;--p:12px}
+  .tools{gap:10px}.nodes strong,.states .pair svg{display:none}
+  .action{padding-inline:13px}.actions,.states{gap:8px}
+  .style-c .curve-head .legend,.style-b .curve-head .legend{gap:8px;margin-left:0}
+  .curve-head .key{gap:4px}.curve-head .swatch{width:11px}
+  .curve-head .curve-tabs button{padding-inline:7px}
+  .curve-head .with-icon{gap:6px;font-size:15px}
+  .style-c .counter{margin-left:6px}
+  .style-c .reading:nth-child(3) .power-history{width:32%}
+  .style-c .reading:nth-child(3){gap:9px}
+
+  .channel .ch-temp{font-size:20px}
+  .reading strong{font-size:23px}
+  .reading .unit{font-size:12px}
+  .accumulation .ring{width:86px}
+  .accumulation .ring strong{font-size:23px}
+  .accumulation .detail{font-size:12px}
+  .accumulation .counter{font-size:14px}
+  .accumulation .counter b{font-size:21px}
+  .style-c .reading dt,.style-c .flag{font-size:12px}
+  .style-c .probe-detail .pair{gap:4px}
+}
+@media(min-width:980px) and (max-height:720px){
+  :root{--g:10px;--head:52px;--foot:58px;--ph:41px;--p:13px;--label:13px;--small:12px;--title:16px}
+  .frame h1{font-size:19px}.action{height:37px}
+  .style-a .interface{grid-template-rows:72px minmax(235px,1.32fr) minmax(158px,1fr)}
+  .style-b .interface{grid-template-rows:72px minmax(210px,1.31fr) minmax(174px,1fr)}
+  .style-c .interface{grid-template-rows:minmax(270px,1.38fr) minmax(196px,1fr)}
+  .thermal{gap:6px}
+
+  .channel .ch-temp{font-size:19px}
+  .channel-line,.channel .channel-line{font-size:11.5px}
+  .channel .c-unit{font-size:11px}
+  .readings:not(.vertical) .reading{gap:3px}.readings:not(.vertical) strong{font-size:24px}
+  .box .curve-head{height:43px}
+  .curve-head .curve-tabs button{padding-block:5px}
+  .chart,.curves .chart{margin-bottom:6px}
+  .style-c .probe-detail{height:38px}
+  .style-c .reading strong{font-size:20px}
+  .style-c .reading:nth-child(3) .power-history{width:30%}
+}
+@media(min-width:980px) and (max-height:654px){
+  :root{--head:48px;--foot:54px;--ph:37px;--g:8px;--p:12px}
+  .style-a .interface{grid-template-rows:66px minmax(226px,1.34fr) minmax(157px,1fr)}
+  .style-b .interface{grid-template-rows:66px minmax(208px,1.24fr) minmax(173px,1fr)}
+  .box .curve-head{height:39px}
+  .style-c .interface{grid-template-rows:minmax(256px,1.4fr) minmax(189px,1fr)}
+  .style-c .reading strong{font-size:19px}
+  .style-c .reading dt{font-size:12px}
+  .style-c .reading{gap:0}
+  .style-c .probe-detail{height:33px}
+  .style-c .stability .meter-content{gap:5px}
+  .style-c .stability .num{font-size:19px}
+  .style-c .reading:nth-child(3){flex:1;gap:12px}
+  .accumulation .ring{width:78px}
+  .accumulation .ring strong{font-size:22px}
+  .accumulation .detail{gap:1px}
+  .action{height:36px}
+
+  .channel .ch-temp{font-size:18px}
+  .box-title .with-icon,.curve-head .with-icon{font-size:15px}
+}
+/* 触屏及窄屏按阅读顺序堆叠，不缩小整张页面。 */
+@media(max-width:979px){
+  :root{--g:12px;--x:14px;--p:16px;--head:58px;--foot:64px;--ph:48px;--r:11px}
+  .frame{height:auto;min-height:100svh;grid-template-rows:auto 1fr auto}
+  .topbar{min-height:var(--head);padding-top:9px;padding-bottom:9px}
+  .tools .baud,.nodes{display:none}
+  .link{font-size:13px}
+  .brand{gap:9px}
+  h1{font-size:18px}
+  .interface{grid-template-rows:auto;grid-auto-rows:auto}
+  .style-a .interface,.style-b .interface{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"meters meters" "plate status" "channels channels" "curves curves"}
+  .style-c .interface{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"plate plate" "meters status" "curves curves"}
+  .readings:not(.vertical) .reading{min-height:78px;padding-left:10px}
+  .reading strong{font-size:23px}.reading dd{gap:4px}.reading dt{font-size:12px;gap:5px}
+  .readings:not(.vertical) .unit{font-size:12px}
+  .box{min-height:0}
+  .channels .thermal{min-height:192px;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:1fr 1fr}
+  .channel{padding-left:10px;padding-right:10px}
+
+  .plate,.stability{min-height:334px}
+  .style-c .plate{min-height:415px}
+  .style-c .readings{min-height:348px}
+  .ring{width:108px}.ring strong{font-size:28px}
+
+  .curves{min-height:285px}
+  .bottom{min-height:var(--foot);flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}
+  .actions,.states{gap:8px}
+  .tally,.timer{font-size:14px}
+  .action{min-width:0!important;padding:0 13px!important;font-size:13px}
+  .states .pair svg{display:none}
+}
+@media(max-width:880px){
+  .readings:not(.vertical){grid-template-columns:repeat(4,1fr)}
+  .readings:not(.vertical) .reading{min-height:70px;gap:4px}
+
+  .channels .thermal{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(64px,1fr))}
+
+  .bottom{justify-content:center;flex-direction:column;gap:12px}
+  .states{gap:12px}.actions{width:100%;gap:10px}.action{flex:1;white-space:nowrap}
+  .curve-head{flex-wrap:wrap;height:auto;min-height:54px;padding-top:9px;padding-bottom:9px;gap:7px}
+  .curve-head .legend{order:4;width:100%;margin:4px 0 0;gap:20px;justify-content:center}
+  .curve-head .curve-tabs{margin-left:auto}
+  .tools .link{display:none}
+  .readings .reading .power-history{width:37%}
+  .stability .accumulation{gap:15px}
+  .stability .ring{width:96px}
+  .style-c .readings dl{gap:0 12px}
+  .style-c .readings dt{font-size:13px}
+  .style-c .stability .row{font-size:13px}
+  .style-c .counter{margin-left:6px}
+}
+@media(max-width:680px){
+  :root{--p:13px;--g:10px;--x:10px;--title:16px}
+  .topbar{justify-content:space-between}
+  .topbar .online,.topbar .link,.tools .nodes,.toolgroup .full{display:none}
+  .toolgroup{margin-left:0;gap:1px;border:none;padding-left:0}
+  .mark{width:29px;border-radius:8px}
+  .style-c .mark{border-radius:50%}
+  .brand .demo{font-size:11px;padding:1px 5px;margin-left:0}
+  .brand{gap:7px}
+  h1{font-size:clamp(15px,4.3vw,18px);letter-spacing:0}
+  .tools{gap:2px}
+  .style-a .interface,.style-b .interface{grid-template-columns:minmax(0,1fr);grid-template-areas:"meters" "plate" "channels" "status" "curves"}
+  .style-c .interface{grid-template-columns:minmax(0,1fr);grid-template-areas:"plate" "meters" "status" "curves"}
+  .readings:not(.vertical) .reading{padding-left:9px;gap:4px}
+  .readings:not(.vertical) .reading .ic{display:none}
+  .reading strong{font-size:clamp(17px,4.7vw,22px)}
+  .readings:not(.vertical) .unit{font-size:10px}
+  .readings:not(.vertical){gap:4px;padding:0}
+  .reading dd{gap:2px}
+  .plate{min-height:375px}
+  .stability{min-height:270px}
+  .channels .thermal{gap:6px;padding:0 10px 10px}
+
+  .channel{padding-left:7px;padding-right:7px}
+  .channel .ch-temp{font-size:19px;gap:3px}
+  .channel .ch-temp .c-unit{font-size:10px}
+  .channel .channel-line{font-size:11px}
+  .curve-head{gap:6px}
+  .curve-head .legend{justify-content:space-between;gap:4px}
+  .curve-head .curve-tabs{order:3;width:100%;justify-content:space-around}
+  .curve-head .curve-tabs button{flex:1;padding:7px 0}
+  .curves{min-height:340px}
+  .curves.maximized{min-height:0;overflow:auto}
+  .style-c .plate{min-height:508px}
+  .style-c .scale{font-size:11px;gap:4px}
+  .scale i{width:35px}
+  .style-c .plate .with-icon{font-size:15px}
+  .probe-detail{justify-content:center}
+  .probe-detail>.pair:last-child{display:none}
+  .states{font-size:12px;gap:7px}
+  .states .pair{gap:4px;font-size:12px}
+  .states .sep{margin:0;height:14px}
+  .actions{gap:5px}
+  .action{gap:4px;padding:0 7px!important;font-size:13px}
+  .action .ic{width:15px;height:15px}
+  .message{position:fixed;bottom:12px;white-space:nowrap}
+}
+@media(max-width:380px){
+  .action:not(.primary) .ic,.states .state .ic,.channel .micro,.topbar .mark{display:none}
+  .states .pair{font-size:11px}.states .sep{display:none}
+
+  .readings:not(.vertical) .reading{padding-left:4px}
+  .curve-head .legend{font-size:11px}.swatch{width:12px}
+  .probe-detail .pair{gap:3px}
+  .style-c .scale i{display:none}
+}
+</style>
+</head>
+<body class="style-c" data-style="c">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M6 4.4a.9.9 0 0 1 1.4-.8l12 7.7a.85.85 0 0 1 0 1.4l-12 7.7a.9.9 0 0 1-1.4-.8Z" fill="currentColor"/></symbol>
+  <symbol id="ic-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 14a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+  <symbol id="ic-query" viewBox="0 0 24 24"><path d="M19 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5M3 8h16M8 8v12M3 14h6"/><circle cx="16" cy="15.5" r="4"/><path d="m19 18.5 3 3"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="ic-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></symbol>
+  <symbol id="ic-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="ic-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="ic-usb" viewBox="0 0 24 24"><path d="M3 12h15m-4-4 5 4-5 4M7 12l3-6h3M8 12l3 6h3"/><circle cx="3" cy="12" r="1.2"/><rect x="13" y="4.5" width="3" height="3" rx=".4"/><circle cx="15" cy="18" r="1.4"/></symbol>
+  <symbol id="ic-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="ic-voltage" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></symbol>
+  <symbol id="ic-current" viewBox="0 0 24 24"><path d="M2 12c2.2 0 2.5-6 5-6 4.6 0 5.5 12 10 12 2.7 0 3-6 5-6"/></symbol>
+  <symbol id="ic-power" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4ZM6 13H4m4-5-1-1m5 0V5m6 8h2m-8 2 5-6"/><circle cx="12" cy="15" r="1.3"/></symbol>
+  <symbol id="ic-pressure" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h17a2.6 2.6 0 1 0-2.6-2.6M4 16h9a2.8 2.8 0 1 1-2.8 2.8"/></symbol>
+  <symbol id="ic-inlet" viewBox="0 0 24 24"><path d="M5 14V5a3 3 0 0 1 6 0v9a4.8 4.8 0 1 1-6 0M8 9v9m7-9h7m-3-3 3 3-3 3"/><circle cx="8" cy="17.5" r="1.3"/></symbol>
+  <symbol id="ic-room" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h12V9M9 15h6"/></symbol>
+  <symbol id="ic-cylinder" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 4 14 4 14 0V5M8 12v5"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="ic-plate" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M3 4v16h18M6.5 14l4.5-5 4 3 6-7"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle fill="currentColor" stroke="none" cx="12" cy="7.5" r="1.2"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="ic-thermo" viewBox="0 0 24 24"><path d="M8 13V5a3.2 3.2 0 0 1 6.4 0v8a5 5 0 1 1-6.4 0ZM11.2 9v8M18 6h3m-3 4h2"/><circle cx="11.2" cy="17" r="1.4"/></symbol>
+</defs></svg>
+<div class="frame">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14c6 1 9 5 12 4s5-6 12-7M4 20c7 0 9 6 14 4s5-5 10-6" stroke="#fff" stroke-width="2.3" stroke-linecap="round" fill="none"/><circle r="4.5" cx="13" cy="9" fill="#ffc068"/></svg></span>
+      <h1>强迫对流换热实验系统</h1>
+      <button class="demo" data-info="demo" title="静态预览，使用示例数据">演示模式</button>
+    </div>
+    <div class="tools">
+      <span class="online" title="模拟连接状态，不连接实际设备"><i class="dot"></i>设备在线</span>
+
+      <span class="pair link"><svg class="ic" aria-hidden="true"><use href="#ic-usb"/></svg> COM3</span>
+      <span class="link baud">38400 bps</span>
+      <div class="flex toolgroup">
+        <button class="icon-button" data-info="settings" aria-label="查看实验参数" title="实验参数"><svg class="ic" aria-hidden="true"><use href="#ic-settings"/></svg></button>
+        <button class="icon-button full" id="full" aria-label="全屏显示" title="全屏显示"><svg class="ic" aria-hidden="true"><use href="#ic-expand"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="interface">
+    <section class="box readings vertical" aria-label="实验参数">
+      <header class="box-title"><h2 class="with-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pulse"/></svg>实时读数</h2><span class="aux">7 项参数</span></header>
+      <dl>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-voltage"/></svg>加热电压</dt><dd><strong>15.60</strong><span class="unit">V</span></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-current"/></svg>加热电流</dt><dd><strong>2.40</strong><span class="unit">A</span></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-power"/></svg>加热功率</dt><dd><strong>37.44</strong><span class="unit">W</span></dd><dd class="power-history"><svg class="micro" id="powerline" viewBox="0 0 160 42" preserveAspectRatio="none" aria-hidden="true"></svg></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-pressure"/></svg>动压</dt><dd><strong>126</strong><span class="unit">Pa</span></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-inlet"/></svg>来流温度</dt><dd><strong>24.6</strong><span class="unit">℃</span></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-room"/></svg>室温</dt><dd><strong>24.1</strong><span class="unit">℃</span></dd>
+      </div>
+      <div class="reading">
+        <dt><svg class="ic" aria-hidden="true"><use href="#ic-cylinder"/></svg>圆柱温度</dt><dd><strong>41.8</strong><span class="unit">℃</span></dd>
+      </div>
+      </dl>
+    </section>
+
+    <section class="box plate" aria-label="平板试件测点示意">
+      <header class="box-title">
+        <h2 class="with-icon"><svg class="ic" aria-hidden="true"><use href="#ic-plate"/></svg>平板测点温度分布</h2>
+        <span class="scale" aria-label="温度色标">33 ℃<i></i>50 ℃</span>
+      </header>
+      <div id="diagram" class="diagram"></div>
+      <div class="probe-detail">
+        <span class="pair"><span class="channel-num" id="picked-channel">CH06</span> <strong id="picked-value">39.5 ℃</strong> <i class="divider"></i><button data-info="map">测点示意 <svg class="ic" aria-hidden="true"><use href="#ic-info"/></svg></button></span>
+        <span class="pair"><svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg>选择测点查看对应曲线</span>
+      </div>
+    </section>
+
+    <section class="box stability">
+      <header class="box-title"><h2 class="with-icon"><svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg>稳态监测</h2><span class="flag"><i class="dot"></i>数据积累中</span></header>
+      <div class="meter-content">
+        <div class="row"><div class="flex">采样进度 <span class="counter"><b>672</b> / 800 点</span></div><strong class="num">84%</strong></div>
+        <div class="progress" role="progressbar" aria-label="采样进度" aria-valuenow="84"><span></span></div>
+      </div>
+      <dl class="stable-list">
+        <div class="condition"><dt title="16 路平板温度各自的极差要求">平板极差要求</dt><dd><b>&lt; 0.4 ℃</b></dd></div>
+        <div class="condition"><dt title="圆柱温度与上一次读数之差">圆柱相邻温差</dt><dd><b>0.1 ℃</b></dd></div>
+        <div class="condition"><dt title="相对基准，电压变化大于 0.15 V 或动压变化大于 1000 Pa">工况变化</dt><dd><b class="pass"><svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>已满足</b></dd></div>
+      </dl>
+    </section>
+
+    <section class="box curves" id="curves" aria-label="实验数据图表">
+      <header class="curve-head">
+        <h2 class="with-icon"><svg class="ic" aria-hidden="true"><use href="#ic-chart"/></svg>实时趋势</h2>
+        <div class="legend" id="legend"></div>
+        <div class="curve-tabs" role="group" aria-label="图表类型">
+          <button data-tab="0" aria-pressed="true" class="active">温度</button>
+          <button data-tab="1" aria-pressed="false">分布</button>
+          <button data-tab="2" aria-pressed="false">功率</button>
+          <button data-tab="3" aria-pressed="false">动压</button>
+        </div>
+        <button class="icon-button" id="zoom" aria-label="放大图表" title="放大图表"><svg class="ic" aria-hidden="true"><use href="#ic-expand"/></svg></button>
+      </header>
+      <div class="chart" id="chart">
+        <svg id="plot" role="img" aria-label="温度随时间的变化曲线"></svg>
+        <div class="plot-focus" id="focus"></div><div class="plot-tip" id="tip"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="bottom">
+    <div class="states">
+      <span class="state" id="state" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#ic-pulse"/></svg>实验进行中</span>
+      <span class="sep"></span>
+      <span class="pair"><svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg>运行时间 <b class="timer">00:01:24</b></span>
+      <span class="sep"></span>
+      <span class="pair"><svg class="ic" aria-hidden="true"><use href="#ic-database"/></svg>已采集 <b class="tally" id="count">2</b> 组</span>
+    </div>
+    <div class="actions">
+      <button id="toggle" class="action primary"><svg class="ic" aria-hidden="true"><use href="#ic-pause"/></svg>暂停</button>
+      <button id="record" class="action secondary" disabled title="暂停后可采集"><svg class="ic" aria-hidden="true"><use href="#ic-record"/></svg>采集</button>
+      <button id="records" class="action secondary"><svg class="ic" aria-hidden="true"><use href="#ic-query"/></svg>数据查询</button>
+      <button id="clear" class="action danger"><svg class="ic" aria-hidden="true"><use href="#ic-trash"/></svg>清除数据</button>
+    </div>
+  </footer>
+</div>
+<dialog id="detail" aria-labelledby="dialog-title">
+  <header class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" id="close" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#ic-close"/></svg></button></header>
+  <div class="dialog-body" id="dialog-body"></div>
+</dialog>
+<div class="message" id="message" role="status" hidden></div>
+<noscript>请启用 JavaScript 以浏览内联 SVG 测点和图表。</noscript>
+<script>
+(() => {
+  "use strict";
+  /* 三个布局共用同一组静态示例。页面没有网络请求、采集定时器或文件写入。 */
+  const $ = id => document.getElementById(id);
+  const style = document.body.dataset.style;
+  const dark = style === 'b', teaching = style === 'c';
+  const ink = (key) => getComputedStyle(document.documentElement).getPropertyValue('--' + key).trim();
+  const accent=ink('accent'), sub=ink('sub'), fg=ink('ink'), surface=ink('surface');
+  const colors = dark ? ['#59a7ff','#44e2c7','#ffbc59','#c895ff'] :
+    teaching ? ['#4287cb','#007e70','#e87932','#9859b6'] : ['#008a83','#175fe7','#ec8732','#8657dc'];
+  const readings = [33.6,34.8,35.7,36.9,38.2,39.5,40.4,41.2,42.6,43.7,44.5,45.3,46.2,47.4,48.1,49.2];
+  const label = n => 'CH' + String(n + 1).padStart(2,'0');
+  const timeLabel = s => [Math.floor(s / 60),Math.floor(s % 60)].map(n=>('0'+n).slice(-2)).join(':');
+  const icon = k => `<svg class="ic" aria-hidden="true"><use href="#ic-${k}"/></svg>`;
+  const fix = x => +x.toFixed(2);
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+  const fontSize = () => clamp(Math.round(window.innerWidth / 122),12,16);
+  let selected = 5, mode = 0, running = true;
+
+  // 取相同的采样序列作为各图的绘图输入；最后一点等于面板读数。
+  const history = readings.map((final,k)=>Array.from({length:169},(_,i)=>{
+    const t=i/168, tau=2.7+.45*Math.cos(k*.4);
+    const rise=(1-Math.exp(-tau*t))/(1-Math.exp(-tau));
+    const ripple=(.17*Math.sin(i*.36+k)+.36*Math.sin(i*.106+k*.53)+.1*Math.cos(i*1.7+k)) * Math.min(1,(1-t)*8);
+    return +(26.3+k*.17+(final-26.3-k*.17)*rise+ripple).toFixed(1);
+  }));
+  const watts = Array.from({length:169},(_,i)=>i===168 ? 37.44 :
+    +((i<15?29.52:i<45?33.6:37.44)+Math.sin(i*.2)*.27+Math.sin(i*1.53)*.09).toFixed(2));
+  const pressures = Array.from({length:169},(_,i)=>i===168 ? 126 :
+    3*Math.round((i<17?37:i<62?40:42)+Math.sin(i*.22)*.64+Math.cos(i*1.7)*.34));
+  const svgText = (x,y,s,size,fill=sub,anchor='middle',weight=500,extra='') =>
+    `<text x="${fix(x)}" y="${fix(y)}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${weight}" fill="${fill}" ${extra}>${s}</text>`;
+  const line = (x1,y1,x2,y2,color,thick=1,extra='') =>
+    `<path d="M${fix(x1)} ${fix(y1)}L${fix(x2)} ${fix(y2)}" fill="none" stroke="${color}" stroke-width="${thick}" ${extra}/>`;
+  const poly = list => list.map(([x,y],i)=>(i?'L':'M')+fix(x)+' '+fix(y)).join('');
+  const micro = (values,w,h,color,fill) => {
+    const min=Math.min(...values),span=Math.max(.3,Math.max(...values)-min);
+    const points=values.map((v,i)=>[i*(w-1)/(values.length-1),h-2-(v-min)*(h-4)/span]);
+    const d=poly(points);
+    return (fill?`<path d="${d}V${h}H0Z" fill="${color}" opacity=".105"/>`:'')+
+      `<path d="${d}" stroke="${color}" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>`;
+  };
+  function drawChannels(){
+    if(teaching){
+      $('picked-channel').textContent=label(selected);
+      $('picked-value').textContent=readings[selected].toFixed(1)+' ℃';
+      $('powerline').innerHTML=micro(watts.filter((_,i)=>i%3===0),160,42,'#d97c27',true);
+      return;
+    }
+    const grid=$('thermal');
+    if(!grid.children.length){
+      grid.innerHTML=readings.map((v,i)=>{
+        const tone=dark?(i<6?'#48c6de':i<11?'#49d7b6':'#f7b565'):'#4d8df4';
+        const recent=history[i].slice(-70).filter((_,j)=>j%3===0);
+        return `<button class="channel" data-channel="${i}" title="在图中查看 ${label(i)}" aria-label="${label(i)}，${v.toFixed(1)} 摄氏度">
+          <span class="channel-line">${label(i)}
+            <svg class="micro" viewBox="0 0 72 20" preserveAspectRatio="none" aria-hidden="true">${micro(recent,72,20,tone,true)}</svg>
+          </span>
+          <span class="ch-temp">${v.toFixed(1)}<span class="c-unit">℃</span></span>
+        </button>`;
+      }).join('');
+    }
+    for(const el of grid.children){
+      const on=+el.dataset.channel===selected;
+      el.classList.toggle('chosen',on);
+      el.setAttribute('aria-pressed',String(on));
+    }
+  }
+  function probeOpen(i){
+    return `<g role="button" aria-label="${label(i)}，${readings[i].toFixed(1)} 摄氏度" aria-pressed="${i===selected}" tabindex="0" data-probe="${i}"><title>${label(i)} · ${readings[i].toFixed(1)} ℃</title>`;
+  }
+  function drawPlate(){
+    const node=$('diagram'),w=node.clientWidth,h=node.clientHeight;
+    if(w<40||h<40)return;
+    const shape=teaching && w>=560 ? teachingPlate(w,h) : uprightPlate(w,h);
+    node.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="平板试件的十六个测点，通道位置仅作示意">${shape}</svg>`;
+  }
+
+  // 依据原图的 16 个位置标注绘制。原图没有通道号，演示绑定不代表实物接线。
+  function uprightPlate(w,h){
+    const cx=w*.5, sy=7, bottom=h-32, length=bottom-sy;
+    const wide=Math.min(w*.355,length*.50),left=cx-wide/2,right=left+wide;
+    const call=teaching?clamp(.194*w,54,80):clamp(w*.125,34,62), pad=clamp(w*.045,9,28);
+    const tick=clamp(Math.round(Math.min((length-6)/14.2,w/26)),11,16);
+    const pos=[2,5,8,13.5,21,30,41,54,70,89,110,135,164,199,234,276];
+    const face=dark?'#1b3d4d':'#e5f2fc',rim=dark?'#6897a9':'#94aec4',lead=dark?'#527d8c':'#9aaec3';
+    let result=`<defs>
+      <linearGradient id="edge"><stop stop-color="${dark?'#345363':'#89a4bc'}"/><stop offset=".21" stop-color="${dark?'#537e8d':'#eaf5ff'}"/><stop offset="1" stop-color="${dark?'#244657':'#8aa4be'}"/></linearGradient>
+      <linearGradient id="heat" x1="0" x2="0" y1="1" y2="0">
+        <stop stop-color="${dark?'#255b74':teaching?'#52b4b4':'#64a8f0'}"/><stop offset=".35" stop-color="${dark?'#276c77':teaching?'#94ccba':'#78cbd6'}"/>
+        <stop offset=".66" stop-color="${dark?'#82734e':teaching?'#efda85':'#f7d684'}"/><stop offset="1" stop-color="${dark?'#ad6034':teaching?'#e0693d':'#fa9963'}"/>
+      </linearGradient>
+      <linearGradient id="shine"><stop stop-color="#fff" stop-opacity=".35"/><stop offset=".29" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+      <pattern id="grating" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h5" stroke="${face}" stroke-width=".7" opacity=".19"/></pattern>
+      <linearGradient id="stream" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${accent}" stop-opacity=".02"/><stop offset=".7" stop-color="${accent}" stop-opacity=".4"/><stop offset="1" stop-color="${accent}" stop-opacity=".08"/></linearGradient>
+      <filter id="lift" x="-40%" y="-20%" width="180%" height="150%"><feDropShadow dx="2" dy="3" stdDeviation="4" flood-color="#122947" flood-opacity=".18"/></filter>
+    </defs>`;
+    // 两侧流向箭头与板边界分开，避免把气流线误认作测点引线。
+    for(const side of [-1,1]){
+      for(let j=0;j<3;j++){
+        const x=cx+side*(wide*.5+13+9*j),tail=x+side*(j+1)*5;
+        const y=sy+length*(.075+.04*j);
+        result+=`<path d="M${tail} ${bottom+8}Q${x} ${bottom-12} ${x} ${bottom-length*.28}V${y}" fill="none" stroke="url(#stream)" stroke-width="${dark?1:1.35}"/>`;
+        if(j!==1) result+=`<path d="M${x} ${y-4}l-3 8h6Z" fill="${accent}" opacity=".32"/>`;
+      }
+    }
+    result+=`<g ${dark?'':'filter="url(#lift)"'}>
+      <path d="M${left} ${bottom}l5 4h${wide}v${-length}l-5-4" fill="url(#edge)" stroke="${rim}" stroke-width=".9"/>
+      <rect x="${left}" y="${sy}" width="${wide}" height="${length}" rx="2" fill="${face}" stroke="${rim}"/>
+      <rect x="${left+5}" y="${sy+5}" width="${wide-10}" height="${length-10}" rx="1" fill="url(#heat)" opacity="${dark?.63:.94}"/>
+      <rect x="${left+5}" y="${sy+5}" width="${wide-10}" height="${length-10}" fill="url(#grating)"/>
+      <rect x="${left+5}" y="${sy+5}" width="${wide-10}" height="${length-10}" fill="url(#shine)" opacity="${dark?.15:.77}"/>
+    </g>`;
+    result+=line(cx,sy+6,cx,bottom-6,dark?'#b6cad7':'#204565',1,'opacity=".53" stroke-dasharray="4 3"');
+    for(let j=0;j<2;j++){
+      const fx=j?right-10:left+10;
+      for(let i=0;i<=40;i++){
+        const y=sy+10+(length-20)*i/40;
+        result+=line(fx,y,fx+(j?-1:1)*(i%5===0?6:2.4),y,dark?'#b0c6ce':'#133b5b',.7,'opacity=".55"');
+      }
+      for(const fy of [sy+5,bottom-5]){
+        const x=j?right-4:left+4;
+        result+=`<circle cx="${x}" cy="${fy}" r="1.65" fill="${rim}"/>`;
+      }
+    }
+    const gap=(length-22)/7;
+    for(let i=15;i>=0;i--){
+      const west=i%2===1,side=west?-1:1;
+      const col=west?pad:w-pad-call;
+      const selectedNow=i===selected;
+      const y=teaching?sy+16+(7-Math.floor(i/2))*(length-36)/7:sy+9+(7-Math.floor(i/2))*gap+(west?0:4);
+      const sensorY=bottom-10-(length-20)*(.62*(i/15)+.38*(pos[i]-2)/274);
+      const px=cx+side*wide*.105, anchor=west?col+call+6:col-6;
+      const outline=selectedNow?accent:lead;
+      const turn=side<0?left-6:right+6,reach=anchor+side*-Math.max(10,Math.abs(turn-anchor)*.35);
+      const tone=dark?(i>10?'#ffbc65':i>5?'#f1da8b':'#6ce2e9'):(i>10?'#bb4c21':i>5?'#966211':'#167187');
+      result+=probeOpen(i);
+      result+=`<rect class="focus-band" x="${col-6}" y="${y-(teaching?18:tick*.85)}" width="${call+12}" height="${teaching?36:tick*1.7}" rx="${dark?2:5}" fill="${ink('soft')}" opacity="${selectedNow?1:0}"/>
+        <rect x="${col-7}" y="${y-gap*.46}" width="${call+14}" height="${gap*.92}" fill="transparent"/>
+        <circle cx="${px}" cy="${sensorY}" r="${Math.min(8,length/28)}" fill="transparent"/>
+        <path d="${poly([[anchor,y],[reach,y],[turn,sensorY],[px,sensorY]])}" stroke="${outline}" stroke-width="${selectedNow?1.7:1}" fill="none" stroke-linejoin="round"/>
+        <circle cx="${anchor}" cy="${y}" r="1.7" fill="${outline}"/>`;
+      if(selectedNow)result+=`<circle cx="${px}" cy="${sensorY}" r="8.8" fill="${accent}" opacity=".25"/><circle cx="${px}" cy="${sensorY}" r="6.6" fill="none" stroke="${accent}" stroke-width="1.1"/>`;
+      result+=`<circle cx="${px}" cy="${sensorY}" r="${selectedNow?4.6:3.6}" fill="${selectedNow?accent:tone}" stroke="${dark?'#122634':'#fff'}" stroke-width="1.55"/>`;
+      result+=svgText(col+call/2,y-(teaching?9:0),label(i),teaching?11.5:tick,selectedNow?accent:dark?'#bdd0df':sub,'middle',selectedNow?750:550);
+      if(teaching)result+=svgText(col+call/2,y+9,readings[i].toFixed(1)+'°',15,selectedNow?accent:fg,'middle',650);
+      result+='</g>';
+    }
+    const flow=dark?'#65d8cf':teaching?accent:'#2775c8';
+    [-1,1].forEach(k=>{
+      const x=cx+35*k;
+      result+=`<path d="M${x} ${h-5}v-13m-4 4 4-4 4 4" stroke="${flow}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+    });
+    result+=svgText(cx,h-12,'来流',12,flow,'middle',600);
+    return result;
+  }
+
+  /* 展开式教学示意图：非等比例，16 个 HTML/SVG 热点与曲线共用一个选择状态。 */
+  function teachingPlate(w,h){
+    const S=Math.min(w/860,h/290),fs=clamp(Math.round(Math.min(w/68,h/17.3)),11,16);
+    const labelW=clamp(w/10.4,62,112),labelH=clamp(Math.max(S*53,fs*3.6),42,71);
+    const dy=h*.50,dx=w*.158, rise=h*.105,L=w*.708,a=w*.096,b=h*.29;
+    const depth=Math.min(14*S,23);
+    const at=(u,v=0,z=0)=>[dx+L*u+a*v,dy+(.45-u)*rise-b*v+z];
+    const fmt=v=>v.map(fix).join(' ');
+    const quad=(t0,t1,v0,v1,z=0)=>poly([at(t0,v0,z),at(t1,v0,z),at(t1,v1,z),at(t0,v1,z)])+'Z';
+    const face=(u1,v1,u2,v2,z0,z1)=>poly([at(u1,v1,z0),at(u2,v2,z0),at(u2,v2,z1),at(u1,v1,z1)])+'Z';
+    const fill=(d,f,more='')=>`<path d="${d}" fill="${f}" ${more}/>`;
+    const polyLine=(p,c,t=1,more='')=>`<path d="${poly(p)}" stroke="${c}" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${more}/>`;
+    const stops=['#5db4b4','#8ecdbb','#efdc87','#f8aa50','#e46e39'];
+    let s=`<defs>
+      <linearGradient id="thermalFace" x1=".02" x2=".99" y1=".7" y2=".53">${stops.map((v,i)=>`<stop offset="${i/4}" stop-color="${v}"/>`).join('')}</linearGradient>
+      <linearGradient id="plateRim" x1="0" y1=".18" x2=".95" y2=".52"><stop stop-color="#418f91"/><stop offset=".29" stop-color="#58a496"/><stop offset=".55" stop-color="#dfaf57"/><stop offset="1" stop-color="#bc542a"/></linearGradient>
+      <linearGradient id="base" x2=".82" y2=".21"><stop stop-color="#73999b"/><stop offset=".38" stop-color="#456f72"/><stop offset=".48" stop-color="#8aa7a6"/><stop offset="1" stop-color="#366361"/></linearGradient>
+      <linearGradient id="brushed" x1=".38" y1="0" x2=".68" y2=".95"><stop stop-color="white" stop-opacity=".31"/><stop offset=".26" stop-color="white" stop-opacity=".07"/><stop offset=".42" stop-color="white" stop-opacity=".21"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+      <linearGradient id="air" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#008f89" stop-opacity="0"/><stop offset=".18" stop-color="#009085" stop-opacity=".65"/><stop offset=".62" stop-color="#008678" stop-opacity=".38"/><stop offset="1" stop-color="#0f9e95" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gloss" x1="0" x2=".15" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d3dfd9"/><stop offset="1" stop-color="#7b9287"/></linearGradient>
+      <filter id="drop" x="-30%" y="-60%" width="175%" height="260%"><feGaussianBlur stdDeviation="${6*S}"/></filter>
+      <filter id="tick-shadow" x="-40%" y="-40%" width="200%" height="230%"><feDropShadow dx="0" dy="2.3" stdDeviation="2.7" flood-color="#133d37" flood-opacity=".16"/></filter>
+      <marker id="air-tip" markerWidth="8" markerHeight="7" refX="7.7" refY="3.5" orient="auto"><path d="M0 0 8 3.5 0 7 2.5 3.5Z" fill="#389f98"/></marker>
+    </defs>`;
+    // 流线只用来区分入口与试件；不对速度场进行物理推算。
+    for(let k=0;k<12;k++){
+      const y=h*(.36+k*.025);
+      const off=h*(.1+(k-6)*.014);
+      s+=`<path d="M0 ${y}C${w*.11} ${y+off*.4} ${w*.2} ${y-off} ${w*.43} ${y-off*.63}S${w*.81} ${y-off*.75} ${w} ${y-off*.44}" fill="none" stroke="url(#air)" stroke-width="${k%4===0?1.5:.85}" opacity="${k%4===0?.57:.31}"/>`;
+    }
+    s+=fill(quad(-.005,1.01,-.53,.55,depth*2.45),'#164e45',`filter="url(#drop)" opacity=".22"`);
+    for(const u of [.045,.866]){
+      s+=fill(face(u,-.46,u+.087,-.46,depth*1.5,depth*2.32),'#436766');
+      s+=fill(face(u+.087,-.46,u+.087,-.18,depth*1.5,depth*2.32),'#2c5658');
+    }
+    s+=fill(face(-.01,-.55,1.01,-.55,depth*1.05,depth*1.76),'url(#base)');
+    s+=fill(face(1.01,-.55,1.01,.55,depth*1.05,depth*1.76),'#3e6664');
+    s+=fill(quad(-.01,1.01,-.55,.55,depth),'#b4cfc6','stroke="#80aaa5" stroke-width=".8"');
+    s+=fill(face(0,-.51,1,-.51,depth*.87,depth*1.31),'#203f3f');
+    s+=fill(face(1,-.51,1,.51,depth*.87,depth*1.31),'#315152');
+    s+=fill(face(0,-.51,1,-.51,0,depth),'url(#plateRim)');
+    s+=fill(face(1,-.51,1,.51,0,depth),'#ac4a22');
+    s+=fill(quad(0,1,-.51,.51),'url(#thermalFace)','stroke="#c7a97d" stroke-opacity=".55" stroke-width="1"');
+    s+=fill(quad(0,1,-.51,.51),'url(#brushed)');
+    s+=fill(quad(.012,.988,-.441,.441),'none','stroke="#fdfbf0" stroke-opacity=".6" stroke-width="1.05"');
+    for(let i=0;i<28;i++){
+      const v=i/28-.48;
+      s+=polyLine([at(.01,v),at(.99,v)],i%2===0?'#684419':'white',.65,`opacity="${i%2===0?.045:.14}"`);
+    }
+    // 机加工边缘、刻度与紧固件
+    s+=polyLine([at(0,.51),at(0,-.51),at(1,-.51)],'#fffbe9',1.6,'opacity=".86"');
+    for(let i=0;i<=84;i++){
+      const u=.029+.942*i/84;
+      s+=polyLine([at(u,-.5),at(u,i%5===0?-.38:-.444)],'#603310',i%5===0?1.3:.74,'opacity=".42"');
+    }
+    for(const u of [.032,.96]){
+      for(const v of [-.33,.33]){
+        let [x,y]=at(u,v);
+        s+=`<ellipse cx="${x}" cy="${y}" rx="${5.3*S}" ry="${3.2*S}" fill="#294440" opacity=".49"/>
+          <ellipse cx="${x}" cy="${y-.6}" rx="${4.6*S}" ry="${2.6*S}" fill="url(#gloss)"/>`;
+        s+=line(x-S*1.9,y+S*.2,x+S*1.9,y-1.2*S,'#2e5d59',.85);
+      }
+    }
+    for(const u of [.09,.31,.53,.75,.91]){
+      const [x,y]=at(u,-.51,depth*.52);
+      s+=`<circle cx="${x}" cy="${y}" r="${1.7*S}" fill="#64452e" opacity=".55"/>`;
+    }
+    for(const j of [-1,0,1]){
+      const start=dy+(.08+j*.069)*h;
+      s+=polyLine([[w*.026,start],[w*(.115+j*-.021),start-.008*h]],'#389f98',1.7,'marker-end="url(#air-tip)" opacity=".9"');
+    }
+    s+=svgText(w*.069,dy-h*.046,'来流',fs,accent,'middle',600);
+    for(const k of [-.27,.26]){
+      const p1=at(.12,k),p2=at(.95,k);
+      s+=polyLine([p1,p2],'#fff',1.8,'opacity=".8"');
+      for(const u of [.31,.62,.905]){
+        s+=fill(poly([at(u,k),at(u-.025,k+.042),at(u-.02,k),at(u-.025,k-.042)])+'Z','#fff','opacity=".93"');
+      }
+    }
+    // 引线按上下两排排布，避免与其他通道交叉。
+    for(let i=0;i<16;i++){
+      const active=i===selected,top=i%2===1;
+      const u=.077+.854*i/15;
+      const [x,y]=at(u,top?.093:-.093);
+      const lx=w*((top?.118:.071)+.117*Math.floor(i/2));
+      const ly=top?labelH*.5+4:h-labelH*.5-7;
+      const p=ly+(top?1:-1)*(labelH*.5+2);
+      const bend=(p+y)*.5;
+      const wire=active?accent:'#5b928e';
+      const nrad=active?clamp(7*S,5.5,10):clamp(5.2*S,4,8);
+      s+=probeOpen(i);
+      s+=polyLine([[lx,p],[lx,bend],[x,y*.76+.24*p],[x,y]],wire,active?2:1.1,`opacity="${active?1:.83}"`);
+      s+=`<circle cx="${lx}" cy="${p}" r="${active?3.1:2}" fill="${wire}"/>`;
+      if(active)s+=`<circle cx="${x}" cy="${y}" r="${nrad*1.85}" fill="${accent}" opacity=".16"/><circle cx="${x}" cy="${y}" r="${nrad*1.55}" fill="none" stroke="${accent}" opacity=".76"/>`;
+      s+=`<circle cx="${x}" cy="${y}" r="${nrad}" fill="${active?accent:'#fff'}" stroke="${active?'white':'#365e58'}" stroke-width="1.6"/>
+        <circle cx="${x}" cy="${y}" r="${nrad*.43}" fill="${active?'#fff':'#2f5c55'}"/>
+        <rect class="${active?'':'focus-band'}" x="${lx-labelW/2}" y="${ly-labelH/2}" width="${labelW}" height="${labelH}" rx="9" fill="${active?accent:ink('soft')}" opacity="${active?1:0}" ${active?'filter="url(#tick-shadow)"':''}/>
+        ${svgText(lx,ly-(fs*.79+1),label(i),fs,active?'#d4f4ef':sub,'middle',550)}
+        ${svgText(lx,ly+(fs*.72+1),readings[i].toFixed(1)+'°',fs+(h<217?3:5),active?'#fff':fg,'middle',650)}
+      </g>`;
+    }
+    return s;
+  }
+
+  function seriesForTab(){
+    if(mode===1)return [{name:'平板各通道',values:readings,color:accent,unit:'℃',digits:1}];
+    if(mode===2)return [{name:'加热功率',values:watts,color:dark?'#ffbb62':teaching?'#d6742a':'#246ee3',unit:'W',digits:2}];
+    if(mode===3)return [{name:'动压',values:pressures,color:dark?'#59baff':teaching?'#157fb4':'#02877f',unit:'Pa',digits:0}];
+    const channels=[0,5,10,15];
+    if(!channels.includes(selected))channels[1]=selected;
+    return channels.map((i,j)=>({name:label(i),color:colors[j],values:history[i],unit:'℃',digits:1,chosen:i===selected}));
+  }
+
+  // SVG 自适应实测容器尺寸，文字始终以像素绘制，避免缩放坐标轴时挤压中文。
+  let axis=null;
+  function drawPlot(){
+    const el=$('plot'),w=$('chart').clientWidth,h=$('chart').clientHeight;
+    if(w<80||h<60)return;
+    const list=seriesForTab(), unit=list[0].unit, shape=mode===1;
+    $('legend').innerHTML=list.map(({name,color})=>
+      `<span class="key" style="--key:${color}"><i class="swatch"></i>${name}</span>`).join('');
+    el.setAttribute('aria-label',['通道温度随时间变化','通道温度分布','功率随时间变化','动压随时间变化'][mode]+'，单位 '+unit);
+    el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    const small=w<580;
+    const size=small?11:h<170?12:fontSize();
+    const labelGap=shape?size*1.94:8;
+    const L=Math.round(size*(mode===3?4.6:3.8)+labelGap-8);
+    const R=shape?w-size*1.72:small?w-14:w-size*(mode===2?5.2:4.6);
+    const T=Math.round(size*(shape?1.93:1.2)),B=h-size*2.18;
+    const grid=dark?'#273b4d':teaching?'#dce8e3':'#e1e8f2';
+    const rows=mode===2?[28,30,32,34,36,38,40]:mode===3?[100,110,120,130,140]:[25,30,35,40,45,50];
+    const y=v=>B-(v-rows[0])/(rows.at(-1)-rows[0])*(B-T);
+    const count=list[0].values.length;
+    const x=i=>L+i/(count-1)*(R-L);
+    axis={L,R,B,T,w,h,count,x,y,list};
+    let s=`<defs><pattern id="mesh" width="${(R-L)/(small?16:42)}" height="${(B-T)/20}" patternUnits="userSpaceOnUse" x="${L}" y="${T}">
+      <path d="M0 0H${w}M0 0V${h}" stroke="#223241" stroke-width="1.25" fill="none"/></pattern></defs>`;
+    if(dark)s+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="url(#mesh)"/>`;
+
+    for(const [i,value] of rows.entries()){
+      const yy=y(value);
+      s+=line(L,yy,R,yy,grid,1,i&&!dark?'stroke-dasharray="4 4"':'');
+      s+=svgText(L-labelGap,yy,i===rows.length-1?value+' '+unit:value,size,sub,'end',450);
+    }
+    const ticks=shape?[...Array(16).keys()]:Array.from({length:small?5:8},(_,i)=>i*(small?42:24));
+    for(const n of ticks){
+      const xx=x(n);
+      if(shape && (R-L)/15 < size*3.32 && n%3!==0)continue;
+      if(dark||!shape)s+=line(xx,T,xx,B,grid,dark?1:.8,dark?'':'opacity=".65"');
+      s+=svgText(xx,B+size*1.22,shape?label(n):timeLabel(n/2),size,sub,shape?'middle':small&&n===count-1?'end':n===0?'start':'middle',450);
+    }
+    const rightLabels=[];
+    for(let j=0;j<list.length;j++){
+      const {values,color,digits,chosen}=list[j];
+      const coords=values.map((v,i)=>[x(i),y(v)]);
+      const d=poly(coords);
+      const last=y(values.at(-1));
+      if(list.length===1||!dark&&j===0){
+        s+=`<defs><linearGradient id="area${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="${list.length===1?.18:.083}"/><stop offset="1" stop-color="${color}" stop-opacity=".002"/></linearGradient></defs>
+          <path d="${d}V${B}H${L}Z" fill="url(#area${j})"/>`;
+      }
+      if(dark)s+=`<path d="${d}" fill="none" stroke="${color}" opacity=".08" stroke-width="5" stroke-linejoin="round"/>`;
+      s+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="${chosen?2.65:dark?1.95:2.12}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if(shape){
+        for(let [n,[px,py]] of coords.entries()){
+          s+=`<circle cx="${px}" cy="${py}" r="${n===selected?5.2:3.3}" fill="${n===selected?color:surface}" stroke="${color}" stroke-width="2"/>`;
+          if(w>800||n===selected)s+=svgText(px,Math.max(size*.8,py-size*1.05),values[n].toFixed(1),size,fg,'middle',550);
+        }
+      }else{
+        s+=`<circle cx="${R}" cy="${last}" r="3.8" fill="${color}" stroke="${surface}" stroke-width="1.5"/>`;
+        if(!small)rightLabels.push({last,color,text:values.at(-1).toFixed(digits)});
+      }
+    }
+    // 当选中通道的末值很接近其他曲线时，分开摆放端点标记。
+    const minGap=size+7,sorted=rightLabels.sort((a,b)=>a.last-b.last);
+    let prev=T-minGap;
+    for(const tag of sorted){tag.y=Math.max(tag.last,prev+minGap);prev=tag.y}
+    prev=B+minGap;
+    for(const tag of sorted.reverse()){
+      tag.y=Math.min(tag.y,prev-minGap);prev=tag.y;
+      const yy=tag.y;
+      s+=line(R+4,tag.last,R+10,yy,tag.color,1.2);
+      if(dark){
+        s+=`<rect x="${R+10}" y="${yy-size*.73}" width="${w-R-11}" height="${size*1.48}" rx="3" fill="${tag.color}"/>`;
+        s+=svgText((w+R+10)/2,yy,tag.text,size,'#0c202b','middle',700);
+      }else{
+        const tagged=tag.color==='#ec8732'?'#ae5608':tag.color==='#e87932'?'#b65017':tag.color==='#009d97'?'#007d77':tag.color;
+        s+=svgText(R+13,yy,tag.text,size+.4,tagged,'start',650);
+      }
+    }
+    el.innerHTML=s;
+    hideTip();
+  }
+  function hideTip(){
+    $('tip').style.display=$('focus').style.display='none';
+  }
+  function indexAt(ev){
+    const local=ev.clientX-$('chart').getBoundingClientRect().left;
+    return clamp(Math.round((local-axis.L)/(axis.R-axis.L)*(axis.count-1)),0,axis.count-1);
+  }
+  $('chart').addEventListener('pointermove',ev=>{
+    if(!axis)return;
+    const n=indexAt(ev), xx=axis.x(n);
+    const tip=$('tip'),guide=$('focus');
+    guide.style.display='block'; guide.style.left=xx+'px';
+    tip.innerHTML=`<b>${mode===1?label(n):timeLabel(n/2)}</b>`+
+      axis.list.map(item=>`<span class="row"><span class="pair"><i class="dot" style="background:${item.color}"></i>${item.name}</span><strong>${item.values[n].toFixed(item.digits)} ${item.unit}</strong></span>`).join('');
+    tip.style.display='block';
+    tip.style.left=(xx+tip.offsetWidth+16>axis.w?xx-tip.offsetWidth-12:xx+12)+'px';
+  });
+  $('chart').addEventListener('pointerleave',hideTip);
+  $('chart').addEventListener('click',e=>{if(mode===1&&axis)pick(indexAt(e),true)});
+  function activateTab(next){
+    mode=next;
+    for(const tab of document.querySelectorAll('[data-tab]')){
+      const on=mode===Number(tab.dataset.tab);
+      tab.classList.toggle('active',on);
+      tab.setAttribute('aria-pressed',String(on));
+    }
+    drawPlot();
+  }
+  function pick(index,keepMode=false){
+    selected=index;drawChannels();drawPlate();
+    activateTab(keepMode?mode:0);
+  }
+  document.querySelector('.curve-tabs').addEventListener('click',e=>{
+    const tab=e.target.closest('[data-tab]');if(tab)activateTab(Number(tab.dataset.tab));
+  });
+  $('thermal')?.addEventListener('click',e=>{
+    const tile=e.target.closest('[data-channel]');if(tile)pick(Number(tile.dataset.channel));
+  });
+  $('diagram').addEventListener('click',e=>{
+    const hit=e.target.closest('[data-probe]');if(hit)pick(Number(hit.dataset.probe));
+  });
+  $('diagram').addEventListener('keydown',e=>{
+    const hit=e.target.closest('[data-probe]');
+    if(hit && (e.key==='Enter'||e.key===' ')){
+      e.preventDefault();pick(Number(hit.dataset.probe));
+      document.querySelector(`[data-probe="${selected}"]`).focus();
+    }
+  });
+  function setZoom(on){
+    $('curves').classList.toggle('maximized',on);
+    $('zoom').innerHTML=icon(on?'shrink':'expand');
+    $('zoom').title=on?'还原图表':'放大图表';
+    $('zoom').setAttribute('aria-label',$('zoom').title);
+    for(const other of document.querySelectorAll('.topbar,.bottom,.interface>.box:not(.curves)'))other.inert=on;
+    document.body.style.overflow=on?'hidden':'';
+    drawPlot();
+  }
+  $('zoom').onclick=()=>setZoom(!$('curves').classList.contains('maximized'));
+  document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape' && $('curves').classList.contains('maximized'))setZoom(false);
+  });
+  $('full').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    }catch{notice('当前窗口不支持全屏，请使用浏览器的全屏功能')}
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    $('full').innerHTML=icon(document.fullscreenElement?'shrink':'expand');
+    $('full').title=document.fullscreenElement?'退出全屏':'全屏显示';
+    $('full').setAttribute('aria-label',$('full').title);
+  });
+
+  // 仅演示原有“暂停后采集”路径；所有表格变更只驻留当前页面，刷新可恢复。
+  const snapshot=n=>[watts[n].toFixed(2)+' W',pressures[n]+' Pa','24.6 ℃',
+    ...history.map(col=>col[n].toFixed(1)+' ℃'),(36+5.8*n/168).toFixed(1)+' ℃'];
+  const rows=[snapshot(48),snapshot(112)];
+  const dialog=$('detail');
+  let noticeTask;
+  function notice(text){
+    clearTimeout(noticeTask);
+    $('message').textContent=text;$('message').hidden=false;
+    noticeTask=setTimeout(()=>$('message').hidden=true,2600);
+  }
+  function show(title,content,wide=false){
+    dialog.classList.toggle('records',wide);
+    $('dialog-title').textContent=title;
+    $('dialog-body').innerHTML=content;
+    if(!dialog.open)dialog.showModal();
+  }
+  $('close').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{
+    if(e.target===dialog){
+      const r=dialog.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+    }
+  });
+  function openRows(){
+    const headers=['功率','风压','来流',...readings.map((_,i)=>'通道'+(i+1)),'圆柱'];
+    show('数据查询 · '+rows.length+' 组',`<div class="table-scroll" tabindex="0"><table>
+      <thead><tr>${headers.map(s=>`<th scope="col">${s}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||
+      '<tr><td colspan="20" class="empty">暂无记录，暂停后可采集一组示例数据。</td></tr>'}</tbody>
+      </table></div><p>仅预览本页示例记录。横向滚动可查看全部 20 列，刷新页面后恢复初始数据。</p>`,true);
+  }
+  $('records').onclick=openRows;
+  $('toggle').onclick=()=>{
+    running=!running;
+    document.body.classList.toggle('paused',!running);
+    $('state').innerHTML=running?icon('pulse')+'实验进行中':icon('pause')+'已暂停';
+    $('toggle').innerHTML=running?icon('pause')+'暂停':icon('play')+'开始';
+    $('record').disabled=running;
+    $('record').title=running?'暂停后可采集':'采集当前示例数据';
+  };
+  $('record').onclick=()=>{
+    if(running||$('record').disabled)return;
+    rows.push(snapshot(168));
+    $('record').disabled=true;
+    $('record').title='已采集本组数据';
+    $('count').textContent=rows.length;
+    $('state').innerHTML=icon('check')+'已采集';
+    openRows();
+  };
+  $('clear').onclick=()=>{
+    show('清除数据',`<p>清除当前页面的 ${rows.length} 组示例记录？不会访问实验数据库。</p>
+      <div class="dialog-actions"><button class="action secondary" id="cancel">取消</button><button class="action destructive" id="confirm">确认清除</button></div>`);
+    $('cancel').onclick=()=>dialog.close();
+    $('confirm').onclick=()=>{rows.length=0;$('count').textContent='0';dialog.close();notice('本页示例记录已清除')};
+  };
+  for(const btn of document.querySelectorAll('[data-info]'))btn.onclick=()=>{
+    const kind=btn.dataset.info;
+    if(kind==='demo'){
+      show('静态演示',`<p>界面展示一组固定的实验示例，不连接串口，不写入文件。</p>
+        <p>选择测点可查看温度曲线；选择“暂停”可体验采集和查询。刷新页面即可复原。</p>`);
+    }else if(kind==='map'){
+      show('平板测点示意',`<p>16 个测点用于对照通道读数和温度趋势，位置示意不代表实际接线或精确尺寸。</p>
+        <p>选择测点可在趋势图中查看该通道。试件颜色仅用于辅助阅读。</p>`);
+    }else{
+      const settings=[['电压变化阈值','0.15 V'],['动压变化阈值','1000 Pa'],['温度稳定阈值','0.4 ℃'],['定时器间隔','100 ms'],['每路采样点数','800']];
+      show('实验参数',`<dl>${settings.map(([key,val])=>`<div class="row"><dt>${key}</dt><dd><b>${val}</b></dd></div>`).join('')}</dl>
+        <p>按当前 config.ini 展示，仅供预览。定时器间隔不是实测采样周期。</p>`);
+    }
+  };
+  drawChannels();
+  const sizes=new ResizeObserver(()=>{
+    drawPlate();drawPlot();
+  });
+  sizes.observe($('diagram'));sizes.observe($('chart'));
+})();
+</script>
+</body>
+</html>
